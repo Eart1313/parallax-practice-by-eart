@@ -1,65 +1,184 @@
+"use client";
+
 import Image from "next/image";
+import floor from "../assets/floor.png";
+import bridge from "../assets/bridge.png";
+import star from "../assets/star.png";
+import car from "../assets/car.png";
+import sun from "../assets/sun.png";
+import city from "../assets/city.png";
+import projectName from "../assets/project-name.png";
+
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 
 export default function Home() {
+  const [background, setBackground] = useState(20);
+
+  const parallaxRef = useRef(null);
+  const floorRef = useRef(null);
+  const bridgeRef = useRef(null);
+  const sunRef = useRef(null);
+  const starRef = useRef(null);
+  const carRef = useRef(null);
+  const pairRef = useRef(null);
+  const cityRef = useRef(null);
+  const projectNameRef = useRef(null);
+
+  useEffect(() => {
+    let ctx = gsap.context(() => {
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.set(carRef.current, { x: "-65vw" });
+
+      const mm = gsap.matchMedia();
+
+      // ✅ Desktop / Default behavior (ของเดิมคุณ)
+      mm.add("(min-width: 1024px)", () => {
+        const tl = gsap.timeline({
+          defaults: { duration: 1 },
+          scrollTrigger: {
+            trigger: parallaxRef.current,
+            start: "top top",
+            end: "5000 bottom",
+            scrub: true,
+            pin: true,
+            onUpdate: (self) =>
+              setBackground(Math.ceil(self.progress * 100 + 20)),
+          },
+        });
+
+        tl.to(floorRef.current, { y: "-=100" }, 0);
+        tl.to(bridgeRef.current, { y: "+=15" }, 0.5);
+        tl.to(sunRef.current, { y: "+=480" }, 0);
+        tl.to(starRef.current, { y: "+=1000", opacity: 1 }, 0.5);
+        tl.to(carRef.current, { x: "200vh" });
+        tl.to(cityRef.current, { y: "-=70vh" }, 0.8);
+        tl.to(projectNameRef.current, { opacity: 1 }, 1); 
+      });
+
+      // 📟 Tablet
+      mm.add("(min-width: 768px) and (max-width: 1023px)", () => {
+        const tl = gsap.timeline({
+          defaults: { duration: 1 },
+          scrollTrigger: {
+            trigger: parallaxRef.current,
+            start: "top top",
+            end: "4500 bottom",
+            scrub: true,
+            pin: true,
+            onUpdate: (self) =>
+              setBackground(Math.ceil(self.progress * 100 + 20)),
+            invalidateOnRefresh: true,
+          },
+        });
+        tl.to(floorRef.current, { y: "-=90" }, 0);
+        tl.to(bridgeRef.current, { y: "+=12" }, 0.5);
+        tl.to(sunRef.current, { y: "+=440" }, 0);
+        tl.to(starRef.current, { y: "+=1000", opacity: 1 }, 0.5);
+        tl.to(carRef.current, { x: "160vw" });
+        tl.to(cityRef.current, { y: "-=50vh" }, 0.8);
+        tl.to(projectNameRef.current, { opacity: 1 }, 1); 
+      });
+
+      // ✅ Mobile only
+      mm.add("(max-width: 767px)", () => {
+        const tl = gsap.timeline({
+          defaults: { duration: 1 },
+          scrollTrigger: {
+            trigger: parallaxRef.current,
+            start: "top top",
+            end: "4000 bottom", // ขยับระยะลงนิดเพื่อให้ sync
+            scrub: true,
+            pin: true,
+            onUpdate: (self) =>
+              setBackground(Math.ceil(self.progress * 100 + 20)),
+            invalidateOnRefresh: true,
+          },
+        });
+
+        tl.to(floorRef.current, { y: "-=80" }, 0);
+        tl.to(bridgeRef.current, { y: "+=10" }, 0.5);
+        tl.to(sunRef.current, { y: "+=400" }, 0);
+        tl.to(starRef.current, { y: "+=1000", opacity: 1 }, 0.5);
+
+        tl.to(carRef.current, { x: "120vw" }); // ✅ ลดจาก 200vh ให้รถวิ่งสุดจริง
+        tl.to(cityRef.current, { y: "-=48vh" }, 0.8); // ✅ จาก 60 ลดลง ~ครึ่ง
+        tl.to(projectNameRef.current, { opacity: 1 }, 1); 
+      });
+    });
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <>
+      <div
+        className="relative h-[110vh] w-full z-0 overflow-hidden"
+        ref={parallaxRef}
+        style={{
+          background: `linear-gradient(#f960eb, #ff854d ${background}%, #fff41f )`,
+        }}
+      >
         <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+          src={projectName}
+          ref={projectNameRef}
+          alt="projectName"
+          className="absolute transform -translate-x-1/2 -translate-y-1/2 object-contain  left-[50%] top-[50%] z-100 h-[50vh] opacity-0"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        <div
+          ref={pairRef}
+          className="absolute bottom-0 left-0 w-full h-[75vh] z-10"
+        >
+          <div
+            ref={carRef}
+            className="absolute bottom-0 left-0 w-full h-[200px] z-50"
           >
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              src={car}
+              alt="car"
+              fill
+              className="object-contain "
+              sizes="100vw"
+              priority
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
+
+          <Image
+            src={bridge}
+            alt="bridge"
+            ref={bridgeRef}
+            className="absolute w-full z-20 top-15 h-[20vh] object-cover"
+          />
+
+          <Image
+            src={city}
+            alt="city"
+            ref={cityRef}
+            className="absolute w-full top-[50vh] object-cover"
+          />
+
+          <Image
+            src={floor}
+            alt="floor"
+            ref={floorRef}
+            className="absolute left-0 bottom-[-50vh] z-30 w-full h-screen object-cover object-top"
+          />
         </div>
-      </main>
-    </div>
+
+        <Image
+          src={sun}
+          ref={sunRef}
+          alt="sun"
+          className="absolute transform -translate-x-1/2 -translate-y-1/2 z-0 object-cover top-[20%] left-[50%] "
+        />
+        <Image
+          src={star}
+          ref={starRef}
+          alt="star"
+          className="absolute opacity-0 top-[-1000px]"
+        />
+      </div>
+    </>
   );
 }
